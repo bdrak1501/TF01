@@ -1,0 +1,277 @@
+{
+  "iphone 11": {
+    "name": "iPhone 11",
+    "basePrice": 349,
+    "options": {
+      "memory": {
+        "64 GB": 0,
+        "128 GB": 50
+      },
+      "battery": {
+        "90% - 100%": 100,
+        "poniżej 80%": 0
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 0
+      }
+    },
+    "image": "iphone11.webp"
+  },
+  "iphone 12": {
+    "name": "iPhone 12",
+    "basePrice": 499,
+    "options": {
+      "memory": {
+        "64 GB": 0,
+        "128 GB": 0
+      },
+      "battery": {
+        "90% - 100%": 100,
+        "80% - 89%": 0,
+        "poniżej 80%": 0
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 0
+      }
+    },
+    "image": "iphone12.webp"
+  },
+  "iphone 12 pro": {
+    "name": "iPhone 12 Pro",
+    "basePrice": 599,
+    "options": {
+      "memory": {
+        "128 GB": 0
+      },
+      "battery": {
+        "90% - 100%": 100,
+        "poniżej 80%": 0
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 0
+      }
+    },
+    "image": "iphone12Pro.webp"
+  },
+  "iphone 12 pro max": {
+    "name": "iPhone 12 Pro Max",
+    "basePrice": 649,
+    "options": {
+      "memory": {
+        "128 GB": 0,
+        "256 GB": 50
+      },
+      "battery": {
+        "90% - 100%": 100,
+        "80% - 89%": 0,
+        "poniżej 80%": 0
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 0
+      }
+    },
+    "image": "iphone12ProMax.webp"
+  },
+  "iphone 13": {
+    "name": "iPhone 13",
+    "basePrice": 699,
+    "options": {
+      "memory": {
+        "128 GB": 0
+      },
+      "battery": {
+        "90% - 100%": 100,
+        "80% - 89%": 50,
+        "poniżej 80%": 0
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 0,
+        "Jak nowy": 30
+      }
+    },
+    "image": "iphone13.webp"
+  },
+  "iphone 13 pro": {
+    "name": "iPhone 13 Pro",
+    "basePrice": 899,
+    "options": {
+      "memory": {
+        "128 GB": 0
+      },
+      "battery": {
+        "90% - 100%": 50,
+        "poniżej 80%": 0
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 100
+      }
+    },
+    "image": "iphone13Pro.webp"
+  },
+  "iphone 13 pro max": {
+    "name": "iPhone 13 Pro Max",
+    "basePrice": 400,
+    "options": {
+      "memory": {
+        "128 GB": 0,
+        "256 GB": 50
+      },
+      "battery": {
+        "90% - 100%": -150,
+        "poniżej 80%": 120
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 100
+      }
+    },
+    "image": "iphone13ProMax.webp"
+  },
+  "iphone 14 pro": {
+    "name": "iPhone 14 Pro",
+    "basePrice": 1399,
+    "options": {
+      "memory": {
+        "128 GB": 0
+      },
+      "battery": {
+        "90% - 100%": 100,
+        "poniżej 80%": -50
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 0
+      }
+    },
+    "image": "iphone14Pro.webp"
+  },
+  "iphone 15 pro": {
+    "name": "iPhone 15 Pro",
+    "basePrice": 1999,
+    "options": {
+      "memory": {
+        "128 GB": 0
+      },
+      "battery": {
+        "90% - 100%": 100,
+        "80% - 89%": 0
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 0
+      }
+    },
+    "image": "iphone15Pro.webp"
+  },
+  "iphone 16": {
+    "name": "iPhone 16",
+    "basePrice": 1999,
+    "options": {
+      "memory": {
+        "128 GB": 0
+      },
+      "battery": {
+        "90% - 100%": 0
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 100
+      }
+    },
+    "image": "iphone16.webp"
+  },
+  "iphone 16e": {
+    "name": "iPhone 16e",
+    "basePrice": 1499,
+    "options": {
+      "memory": {
+        "128 GB": 0
+      },
+      "battery": {
+        "90% - 100%": 100,
+        "80% - 89%": 0
+      },
+      "condition": {
+        "Dobry": 0
+      }
+    },
+    "image": "iPhone16E.webp"
+  },
+  "iphone 16 pro": {
+    "name": "iPhone 16 Pro",
+    "basePrice": 2599,
+    "options": {
+      "memory": {
+        "128 GB": 0
+      },
+      "battery": {
+        "90% - 100%": 0
+      },
+      "condition": {
+        "Jak nowy": 0
+      }
+    },
+    "image": "iphone16Pro.webp"
+  },
+  "iphone x": {
+    "name": "iPhone X",
+    "basePrice": 299,
+    "options": {
+      "memory": {
+        "64 GB": 0
+      },
+      "battery": {
+        "85–89%": 50,
+        "95–100%": 0
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 0
+      }
+    },
+    "image": "iphoneX.webp"
+  },
+  "iphone xs": {
+    "name": "iPhone XS",
+    "basePrice": 299,
+    "options": {
+      "memory": {
+        "256 GB": 0
+      },
+      "battery": {
+        "85–89%": 50,
+        "95–100%": 0
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 0
+      }
+    },
+    "image": "iphoneXS.webp"
+  },
+  "iphone xs max": {
+    "name": "iPhone XS MAX",
+    "basePrice": 349,
+    "options": {
+      "memory": {
+        "64 GB": 0,
+        "256 GB": 40
+      },
+      "battery": {
+        "90% - 100%": 0,
+        "poniżej 80%": 0
+      },
+      "condition": {
+        "Dobry": 0,
+        "Bardzo dobry": 0
+      }
+    },
+    "image": "iphoneXS.webp"
+  }
+}
