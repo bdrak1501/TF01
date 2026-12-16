@@ -1,0 +1,79 @@
+'use strict';
+
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
+const { createApp } = require('../src/app');
+const catalog = require('../catalog.json');
+const { priceCart } = require('../pricing');
+const { createEncryption } = require('../src/services/encryption');
+
+const config = {
+    ADMIN_LOGIN: 'test-admin', ADMIN_PASSWORD: 'test-password-only',
+    ADMIN_SESSION_SECRET: 'test-secret-not-for-production-123456',
+    ENCRYPT_KEY: Buffer.alloc(32, 1), LEGACY_ENCRYPT_KEY: Buffer.alloc(32, 1),
+    STRIPE_WEBHOOK_SECRET: 'whsec_fake', allowedOrigins: ['https://example.test']
+};
+const { encrypt } = createEncryption(config);
+const fakeOrder = { _id: '507f1f77bcf86cd799439011', name: encrypt('Example'), email: encrypt('test@example.test'), phone: encrypt('123456789'), address: encrypt('Test street'), total: 100, status: 'Nowe zgłoszenie' };
+const Order = {
+    find() { return { sort() { return this; }, limit() { return this; }, async lean() { return [fakeOrder]; } }; },
+    async create(data) { return { ...data, _id: fakeOrder._id }; }
+};
+const stripe = { webhooks: { constructEvent(raw, signature, secret) {
+    assert.ok(Buffer.isBuffer(raw)); assert.equal(secret, config.STRIPE_WEBHOOK_SECRET);
+    if (signature !== 'test-signature') throw Error('bad signature');
+    return JSON.parse(raw.toString());
+} } };
+const sendEmail = async () => true;
+let server, origin;
+before(async () => {
+    server = createApp({ config, Order, stripe, sendEmail }).listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    origin = 'http://127.0.0.1:' + server.address().port;
+});
+after(async () => { if (server) { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); } });
+const post = (url, body, headers = {}) => fetch(origin + url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+const product = Object.values(catalog)[0];
+const item = { name: product.name, ...Object.fromEntries(['memory','battery','condition'].map(key => [key, Object.keys(product.options[key])[0]])), price: '1 zł' };
+test('health endpoint responds without a database connection', async () => {
+    const r = await fetch(origin + '/health'); assert.equal(r.status, 200); assert.deepEqual(await r.json(), { status: 'ok' });
+});
+test('CORS allows configured origin and rejects foreign origin', async () => {
+    const good = await fetch(origin + '/health', { headers: { Origin: 'https://example.test' } });
+    assert.equal(good.headers.get('access-control-allow-origin'), 'https://example.test');
+    const bad = await fetch(origin + '/health', { headers: { Origin: 'https://other.test' } }); assert.equal(bad.status, 403);
+});
+test('quote-cart returns the server-calculated total, not the client price', async () => {
+    const r = await post('/quote-cart', { products: [item] }); assert.equal(r.status, 200); assert.deepEqual(await r.json(), priceCart([item]));
+});
+test('quote rejects an empty cart', async () => { assert.equal((await post('/quote-cart', { products: [] })).status, 400); });
+test('orders requires an administrator token', async () => { assert.equal((await fetch(origin + '/orders')).status, 401); });
+test('wrong login is rejected', async () => { assert.equal((await post('/login', { login: config.ADMIN_LOGIN, password: 'bad' })).status, 401); });
+test('valid login allows reading decrypted orders', async () => {
+    const login = await post('/login', { login: config.ADMIN_LOGIN, password: config.ADMIN_PASSWORD });
+    assert.equal(login.status, 200); const { token } = await login.json(); assert.ok(token);
+    const r = await fetch(origin + '/orders', { headers: { Authorization: 'Bearer ' + token } });
+    assert.equal(r.status, 200); assert.equal((await r.json())[0].name, 'Example');
+});
+test('manual order rejects changed price before writing', async () => {
+    const r = await post('/create-manual-order', { name: 'Example', email: 'test@example.test', phone: '123456789', address: 'Test street', method: 'odbior', products: [item], expectedTotal: 0 });
+    assert.equal(r.status, 409);
+});
+test('manual order accepts server price and returns order ID', async () => {
+    const total = priceCart([item]).total;
+    const r = await post('/create-manual-order', { name: 'Example', email: 'test@example.test', phone: '123456789', address: 'Test street', method: 'odbior', products: [item], expectedTotal: total });
+    assert.equal(r.status, 200); assert.equal((await r.json()).total, total);
+});
+test('webhook rejects invalid signatures and receives raw request body', async () => {
+    assert.equal((await post('/webhook', { type: 'other' })).status, 400);
+    const r = await post('/webhook', { type: 'other' }, { 'Stripe-Signature': 'test-signature' }); assert.equal(r.status, 200); assert.deepEqual(await r.json(), { received: true });
+});
+test('malformed JSON returns 400', async () => {
+    const r = await fetch(origin + '/quote-cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' }); assert.equal(r.status, 400);
+});
+test('OpenAPI lists existing endpoints and docs page is served', async () => {
+    const r = await fetch(origin + '/openapi.json'); assert.equal(r.status, 200);
+    const spec = await r.json(); assert.equal(Object.keys(spec.paths).length, 9); assert.ok(spec.paths['/orders'].get.security);
+    assert.equal((await fetch(origin + '/docs')).status, 200);
+});
