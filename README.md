@@ -67,6 +67,8 @@ tests/                 # unit and HTTP integration tests
 | Method | Path | Purpose | Authentication |
 | --- | --- | --- | --- |
 | GET | `/health` | Process health | Public |
+| GET | `/catalog` | Current product pricing and availability | Public |
+| POST | `/admin/catalog` | Update model price and availability | Bearer token |
 | POST | `/quote-cart` | Calculate authoritative cart total | Public |
 | POST | `/create-checkout-session` | Start Stripe Checkout | Public |
 | POST | `/create-manual-order` | Cash on delivery / pickup order | Public |
@@ -76,8 +78,12 @@ tests/                 # unit and HTTP integration tests
 | POST | `/status` | Change order status | Bearer token |
 | POST | `/webhook` | Process Stripe events | Stripe signature |
 
+## Managed product catalog
+
+The 21 existing product pages are represented in `catalog-variants.json`, with original model prices and option availability (15 purchasable, six initially inactive). MongoDB stores overrides for model availability, base price and each existing color, memory, battery and condition option, including adjustments. A model is purchasable only when enabled and every required option group has an enabled variant. Quotes and both order creation endpoints read current data; existing orders retain their recorded amounts. No order migration is needed. Old carts without color must be re-added when multiple colors are available. No quantities or payment reservations are tracked. Named colors preserve existing storefront labels; unnamed image placeholders use numbered labels until verified by the shop owner.
+
 ## Deployment and next steps
 
 Render deploys the Node.js API from GitHub; the static storefront is hosted on OVH. The API contract is preserved for existing clients. Test new checkout code against a staging API before uploading it to OVH.
 
-Planned: authoritative trade-in pricing, inventory and reusable product templates, separate order/payment states, durable email retries, real MongoDB/Stripe integration tests and an isolated recruiter demo. The current test suite does not replace live MongoDB/Stripe/SMTP integration tests.
+Planned: authoritative trade-in pricing, quantity-based inventory with reservations and reusable product templates, separate order/payment states, durable email retries, real MongoDB/Stripe integration tests and an isolated recruiter demo. The current test suite does not replace live MongoDB/Stripe/SMTP integration tests.

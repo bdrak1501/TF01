@@ -2,12 +2,16 @@
 
 const { priceCart } = require('../../pricing');
 const { safeString, validEmail, validCustomer } = require('../validators/customer');
-function createOrderController({ Order, stripe, encrypt, sendEmail }) {
-    function quoteCart(req, res) {
+function createOrderController({ Order, stripe, encrypt, sendEmail, catalogService }) {
+    async function loadCatalog() {
+        try { return await catalogService.getCatalog(); }
+        catch (cause) { const error = new Error('Katalog chwilowo niedostępny.'); error.status = 503; throw error; }
+    }
+    async function quoteCart(req, res) {
         try {
-            return res.json(priceCart(req.body?.products));
+            return res.json(priceCart(req.body?.products, await loadCatalog()));
         } catch (error) {
-            return res.status(400).json({ error: error.message });
+            return res.status(error.status === 503 ? 503 : 400).json({ error: error.message });
         }
     }
 
@@ -15,7 +19,7 @@ function createOrderController({ Order, stripe, encrypt, sendEmail }) {
         try {
             const body = req.body || {};
             if (!validCustomer(body)) return res.status(400).json({ error: 'Uzupełnij poprawnie dane kontaktowe.' });
-            const { products, total } = priceCart(body.products);
+            const { products, total } = priceCart(body.products, await loadCatalog());
             if (body.expectedTotal !== undefined && body.expectedTotal !== total) {
                 return res.status(409).json({ error: 'Cena uległa zmianie. Odśwież koszyk i potwierdź aktualną kwotę.' });
             }
@@ -45,7 +49,7 @@ function createOrderController({ Order, stripe, encrypt, sendEmail }) {
             }
         } catch (error) {
             console.error('Błąd tworzenia sesji płatności:', error.message);
-            return res.status(400).json({ error: error.message || 'Nie udało się rozpocząć płatności.' });
+            return res.status(error.status === 503 ? 503 : 400).json({ error: error.message || 'Nie udało się rozpocząć płatności.' });
         }
     }
 
@@ -54,7 +58,7 @@ function createOrderController({ Order, stripe, encrypt, sendEmail }) {
             const body = req.body || {};
             if (!validCustomer(body)) return res.status(400).json({ error: 'Uzupełnij poprawnie dane kontaktowe.' });
             if (!['odbior', 'pobranie'].includes(body.method)) return res.status(400).json({ error: 'Nieprawidłowa metoda realizacji zamówienia.' });
-            const { products, total } = priceCart(body.products);
+            const { products, total } = priceCart(body.products, await loadCatalog());
             if (body.expectedTotal !== undefined && body.expectedTotal !== total) {
                 return res.status(409).json({ error: 'Cena uległa zmianie. Odśwież koszyk i potwierdź aktualną kwotę.' });
             }
@@ -68,7 +72,7 @@ function createOrderController({ Order, stripe, encrypt, sendEmail }) {
             return res.json({ success: true, orderId: String(order._id), total });
         } catch (error) {
             console.error('Błąd manualnego zamówienia:', error.message);
-            return res.status(400).json({ error: error.message || 'Nie udało się zapisać zamówienia.' });
+            return res.status(error.status === 503 ? 503 : 400).json({ error: error.message || 'Nie udało się zapisać zamówienia.' });
         }
     }
 
@@ -103,7 +107,7 @@ function createOrderController({ Order, stripe, encrypt, sendEmail }) {
             return res.json({ success: true, orderId: String(order._id) });
         } catch (error) {
             console.error('Błąd zapisu zgłoszenia skupu:', error.message);
-            return res.status(400).json({ error: error.message || 'Nie udało się zapisać zgłoszenia skupu.' });
+            return res.status(error.status === 503 ? 503 : 400).json({ error: error.message || 'Nie udało się zapisać zgłoszenia skupu.' });
         }
     }
     return { quoteCart, createCheckout, createManualOrder, createTradeIn };

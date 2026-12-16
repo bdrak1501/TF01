@@ -6,6 +6,7 @@ const { once } = require('node:events');
 const { createApp } = require('../src/app');
 const catalog = require('../catalog.json');
 const { priceCart } = require('../pricing');
+const { createCatalogService } = require('../src/services/catalog');
 const { createEncryption } = require('../src/services/encryption');
 
 const config = {
@@ -26,16 +27,18 @@ const stripe = { webhooks: { constructEvent(raw, signature, secret) {
     return JSON.parse(raw.toString());
 } } };
 const sendEmail = async () => true;
+const overrides = new Map();
+const catalogService = createCatalogService({ find() { return { lean: async () => [...overrides.values()] }; }, async findOneAndUpdate(query, update) { const row = { _id: query._id, ...update.$set }; overrides.set(row._id, row); return row; } });
 let server, origin;
 before(async () => {
-    server = createApp({ config, Order, stripe, sendEmail }).listen(0, '127.0.0.1');
+    server = createApp({ config, Order, stripe, sendEmail, catalogService }).listen(0, '127.0.0.1');
     await once(server, 'listening');
     origin = 'http://127.0.0.1:' + server.address().port;
 });
 after(async () => { if (server) { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); } });
 const post = (url, body, headers = {}) => fetch(origin + url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
 const product = Object.values(catalog)[0];
-const item = { name: product.name, ...Object.fromEntries(['memory','battery','condition'].map(key => [key, Object.keys(product.options[key])[0]])), price: '1 zł' };
+const item = { name: product.name, ...Object.fromEntries(['memory','battery','condition'].map(key => [key, Object.keys(product.options[key])[0]])), price: '1 zł', color: 'Desert Titanium' };
 test('health endpoint responds without a database connection', async () => {
     const r = await fetch(origin + '/health'); assert.equal(r.status, 200); assert.deepEqual(await r.json(), { status: 'ok' });
 });
@@ -74,6 +77,44 @@ test('malformed JSON returns 400', async () => {
 });
 test('OpenAPI lists existing endpoints and docs page is served', async () => {
     const r = await fetch(origin + '/openapi.json'); assert.equal(r.status, 200);
-    const spec = await r.json(); assert.equal(Object.keys(spec.paths).length, 9); assert.ok(spec.paths['/orders'].get.security);
+    const spec = await r.json(); assert.equal(Object.keys(spec.paths).length, 11); assert.ok(spec.paths['/orders'].get.security);
     assert.equal((await fetch(origin + '/docs')).status, 200);
+});
+
+test('catalog lists all original models and rejects anonymous edits', async () => {
+    const r = await fetch(origin + '/catalog'); assert.equal(r.status, 200);
+    assert.equal((await r.json()).products.length, 21);
+    assert.equal((await post('/admin/catalog', { id: 'iphone 11', basePrice: 999, active: true })).status, 401);
+});
+test('admin price and availability changes affect authoritative quotes', async () => {
+    const login = await post('/login', { login: config.ADMIN_LOGIN, password: config.ADMIN_PASSWORD });
+    const { token } = await login.json(); const headers = { Authorization: 'Bearer ' + token };
+    const id = item.name.toLowerCase(); const original = priceCart([item]).total;
+    try {
+        assert.equal((await post('/admin/catalog', { id, basePrice: product.basePrice + 100, active: true }, headers)).status, 200);
+        const r = await post('/quote-cart', { products: [item] }); assert.equal((await r.json()).total, original + 100);
+        assert.equal((await post('/admin/catalog', { id, basePrice: product.basePrice, active: false }, headers)).status, 200);
+        assert.equal((await post('/quote-cart', { products: [item] })).status, 400);
+        assert.equal((await post('/admin/catalog', { id, basePrice: 0, active: true }, headers)).status, 400);
+        assert.equal((await post('/admin/catalog', { id: '__proto__', basePrice: 500, active: true }, headers)).status, 400);
+    } finally { overrides.clear(); }
+});
+
+test('administrator can enable a blocked variant and set its price', async () => {
+    const { token } = await (await post('/login', { login: config.ADMIN_LOGIN, password: config.ADMIN_PASSWORD })).json();
+    const headers = { Authorization: 'Bearer ' + token };
+    const catalogRows = (await (await fetch(origin + '/catalog')).json()).products;
+    const p = catalogRows.find(p => p.id === 'iphone 11');
+    const changed = structuredClone(p.variants);
+    changed.memory.find(v => v.label === '256 GB').enabled = true;
+    changed.memory.find(v => v.label === '256 GB').adjustment = 123;
+    try {
+        assert.equal((await post('/admin/catalog', { id:p.id, basePrice:p.basePrice, active:true, variants:changed },headers)).status,200);
+        const quote=await post('/quote-cart',{products:[{...item,memory:'256 GB'}]});
+        assert.equal(quote.status,200); assert.equal((await quote.json()).total,p.basePrice+123+p.options.battery[item.battery]+p.options.condition[item.condition]);
+        changed.color.forEach(v=>v.enabled=false);
+        const saved=await post('/admin/catalog',{id:p.id,basePrice:p.basePrice,active:true,variants:changed},headers);
+        assert.equal(saved.status,200); assert.equal((await saved.json()).product.active,false);
+        assert.equal((await post('/quote-cart',{products:[item]})).status,400);
+    } finally { overrides.clear(); }
 });

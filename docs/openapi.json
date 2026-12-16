@@ -113,6 +113,9 @@
           },
           "429": {
             "description": "Too many requests"
+          },
+          "503": {
+            "description": "Catalog unavailable"
           }
         }
       }
@@ -211,6 +214,9 @@
           },
           "429": {
             "description": "Too many requests"
+          },
+          "503": {
+            "description": "Catalog unavailable"
           }
         }
       }
@@ -304,6 +310,9 @@
           },
           "429": {
             "description": "Too many requests"
+          },
+          "503": {
+            "description": "Catalog unavailable"
           }
         }
       }
@@ -585,6 +594,165 @@
           },
           "503": {
             "description": "Retry event"
+          }
+        }
+      }
+    },
+    "/catalog": {
+      "get": {
+        "summary": "List current product pricing and availability",
+        "responses": {
+          "200": {
+            "description": "Catalog with model IDs, prices, options and availability"
+          },
+          "503": {
+            "description": "Catalog unavailable"
+          }
+        }
+      }
+    },
+    "/admin/catalog": {
+      "post": {
+        "summary": "Update model and variant price and availability",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "basePrice",
+                  "active"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "example": "iphone 11"
+                  },
+                  "basePrice": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "variants": {
+                    "type": "object",
+                    "properties": {
+                      "color": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "label",
+                            "adjustment",
+                            "enabled"
+                          ],
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "adjustment": {
+                              "type": "integer"
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      },
+                      "memory": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "label",
+                            "adjustment",
+                            "enabled"
+                          ],
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "adjustment": {
+                              "type": "integer"
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      },
+                      "battery": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "label",
+                            "adjustment",
+                            "enabled"
+                          ],
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "adjustment": {
+                              "type": "integer"
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      },
+                      "condition": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "label",
+                            "adjustment",
+                            "enabled"
+                          ],
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "adjustment": {
+                              "type": "integer"
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved product"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "503": {
+            "description": "Catalog unavailable"
           }
         }
       }
