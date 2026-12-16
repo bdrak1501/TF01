@@ -613,7 +613,7 @@
     },
     "/admin/catalog": {
       "post": {
-        "summary": "Update model base price and availability",
+        "summary": "Update model and variant price and availability",
         "security": [
           {
             "bearerAuth": []
@@ -642,6 +642,99 @@
                   },
                   "active": {
                     "type": "boolean"
+                  },
+                  "variants": {
+                    "type": "object",
+                    "properties": {
+                      "color": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "label",
+                            "adjustment",
+                            "enabled"
+                          ],
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "adjustment": {
+                              "type": "integer"
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      },
+                      "memory": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "label",
+                            "adjustment",
+                            "enabled"
+                          ],
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "adjustment": {
+                              "type": "integer"
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      },
+                      "battery": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "label",
+                            "adjustment",
+                            "enabled"
+                          ],
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "adjustment": {
+                              "type": "integer"
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      },
+                      "condition": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "label",
+                            "adjustment",
+                            "enabled"
+                          ],
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "adjustment": {
+                              "type": "integer"
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      }
+                    }
                   }
                 }
               }

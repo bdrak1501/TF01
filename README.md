@@ -80,7 +80,7 @@ tests/                 # unit and HTTP integration tests
 
 ## Managed product catalog
 
-The existing 15 product definitions remain in `catalog.json`. MongoDB `CatalogOverride` records persist model-level base price and availability changes. An empty override collection preserves every existing price; checkout and quotes read current overrides on every request. Existing orders retain their recorded amounts. No order migration is needed. `GET /catalog` exposes public pricing; `POST /admin/catalog` requires the existing administrator bearer token. Availability is a model-level switch, not stock quantity or a payment reservation. Variant adjustments remain in the baseline catalog.
+The 21 existing product pages are represented in `catalog-variants.json`, with original model prices and option availability (15 purchasable, six initially inactive). MongoDB stores overrides for model availability, base price and each existing color, memory, battery and condition option, including adjustments. A model is purchasable only when enabled and every required option group has an enabled variant. Quotes and both order creation endpoints read current data; existing orders retain their recorded amounts. No order migration is needed. Old carts without color must be re-added when multiple colors are available. No quantities or payment reservations are tracked. Named colors preserve existing storefront labels; unnamed image placeholders use numbered labels until verified by the shop owner.
 
 ## Deployment and next steps
 

@@ -1,0 +1,1638 @@
+{
+  "iphone 11": {
+    "name": "iPhone 11",
+    "basePrice": 349,
+    "image": "iphone11.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "64 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "128 GB",
+          "adjustment": 50,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 400,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 100,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 0,
+          "enabled": true
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 11 pro": {
+    "name": "iPhone 11 Pro",
+    "basePrice": 399,
+    "image": "iphone11Pro.webp",
+    "enabled": false,
+    "variants": {
+      "memory": [
+        {
+          "label": "64 GB",
+          "adjustment": 200,
+          "enabled": false
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 400,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 900,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": -150,
+          "enabled": false
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 120,
+          "enabled": false
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 100,
+          "enabled": false
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": true
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 11 pro max": {
+    "name": "iPhone 11 Pro Max",
+    "basePrice": 449,
+    "image": "iphone11ProMax.webp",
+    "enabled": false,
+    "variants": {
+      "memory": [
+        {
+          "label": "64 GB",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 100,
+          "enabled": false
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 12": {
+    "name": "iPhone 12",
+    "basePrice": 499,
+    "image": "iphone12.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "64 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "128 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 100,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 0,
+          "enabled": true
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 12 pro": {
+    "name": "iPhone 12 Pro",
+    "basePrice": 599,
+    "image": "iphone12Pro.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 100,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 0,
+          "enabled": true
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 4 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 12 pro max": {
+    "name": "iPhone 12 Pro Max",
+    "basePrice": 649,
+    "image": "iphone12ProMax.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 50,
+          "enabled": true
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 100,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 100,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 0,
+          "enabled": true
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 13": {
+    "name": "iPhone 13",
+    "basePrice": 699,
+    "image": "iphone13.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 50,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 100,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 100,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 50,
+          "enabled": true
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 0,
+          "enabled": true
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 30,
+          "enabled": true
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 13 pro": {
+    "name": "iPhone 13 Pro",
+    "basePrice": 899,
+    "image": "iphone13Pro.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "1 TB",
+          "adjustment": 900,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 50,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 0,
+          "enabled": true
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 100,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 13 pro max": {
+    "name": "iPhone 13 Pro Max",
+    "basePrice": 400,
+    "image": "iphone13ProMax.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 50,
+          "enabled": true
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 900,
+          "enabled": false
+        },
+        {
+          "label": "1 TB",
+          "adjustment": 900,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": -150,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 120,
+          "enabled": true
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 100,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 14": {
+    "name": "iPhone 14",
+    "basePrice": 999,
+    "image": "iphone14.webp",
+    "enabled": false,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 200,
+          "enabled": false
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 400,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 900,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": -150,
+          "enabled": false
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 120,
+          "enabled": false
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 100,
+          "enabled": false
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 14 plus": {
+    "name": "iPhone 14 Plus",
+    "basePrice": 1099,
+    "image": "iphone14Plus.webp",
+    "enabled": false,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 200,
+          "enabled": false
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 400,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 900,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": -150,
+          "enabled": false
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 120,
+          "enabled": false
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 100,
+          "enabled": false
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Różowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 4 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 14 pro": {
+    "name": "iPhone 14 Pro",
+    "basePrice": 1399,
+    "image": "iphone14Pro.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 100,
+          "enabled": false
+        },
+        {
+          "label": "1 TB",
+          "adjustment": 200,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 100,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": -50,
+          "enabled": true
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 4 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 15": {
+    "name": "iPhone 15",
+    "basePrice": 1499,
+    "image": "iphone15.webp",
+    "enabled": false,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 200,
+          "enabled": false
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 400,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 900,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": -150,
+          "enabled": false
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 120,
+          "enabled": false
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 100,
+          "enabled": false
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 15 pro": {
+    "name": "iPhone 15 Pro",
+    "basePrice": 1999,
+    "image": "iphone15Pro.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 100,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 150,
+          "enabled": false
+        },
+        {
+          "label": "1 TB",
+          "adjustment": 200,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 100,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 120,
+          "enabled": false
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "szary",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 15 pro max": {
+    "name": "iPhone 15 Pro Max",
+    "basePrice": 400,
+    "image": "iphone15ProMax.webp",
+    "enabled": false,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 200,
+          "enabled": false
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 400,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 900,
+          "enabled": false
+        },
+        {
+          "label": "1 TB",
+          "adjustment": 200,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": -150,
+          "enabled": false
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 120,
+          "enabled": false
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 100,
+          "enabled": false
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 16": {
+    "name": "iPhone 16",
+    "basePrice": 1999,
+    "image": "iphone16.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 200,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 100,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Czarny",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (DesertTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 16e": {
+    "name": "iPhone 16e",
+    "basePrice": 1499,
+    "image": "iphone16E.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "128 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 200,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 100,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 100,
+          "enabled": false
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone 16 pro": {
+    "name": "iPhone 16 Pro",
+    "basePrice": 2599,
+    "image": "iphone16Pro.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "64 GB",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "128 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 400,
+          "enabled": false
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 900,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 120,
+          "enabled": false
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 100,
+          "enabled": false
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 0,
+          "enabled": true
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone x": {
+    "name": "iPhone X",
+    "basePrice": 299,
+    "image": "iphoneX.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "64 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 50,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "85–89%",
+          "adjustment": 50,
+          "enabled": true
+        },
+        {
+          "label": "90–94%",
+          "adjustment": 50,
+          "enabled": false
+        },
+        {
+          "label": "95–100%",
+          "adjustment": 0,
+          "enabled": true
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 50,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone xs": {
+    "name": "iPhone XS",
+    "basePrice": 299,
+    "image": "iphoneXS.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "256 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 50,
+          "enabled": false
+        },
+        {
+          "label": "1 TB",
+          "adjustment": 50,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "85–89%",
+          "adjustment": 50,
+          "enabled": true
+        },
+        {
+          "label": "90–94%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "95–100%",
+          "adjustment": 0,
+          "enabled": true
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 50,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  },
+  "iphone xs max": {
+    "name": "iPhone XS MAX",
+    "basePrice": 349,
+    "image": "iphoneXS.webp",
+    "enabled": true,
+    "variants": {
+      "memory": [
+        {
+          "label": "64 GB",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "256 GB",
+          "adjustment": 40,
+          "enabled": true
+        },
+        {
+          "label": "512 GB",
+          "adjustment": 900,
+          "enabled": false
+        }
+      ],
+      "battery": [
+        {
+          "label": "90% - 100%",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "80% - 89%",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "poniżej 80%",
+          "adjustment": 0,
+          "enabled": true
+        }
+      ],
+      "condition": [
+        {
+          "label": "Dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Bardzo dobry",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Jak nowy",
+          "adjustment": 110,
+          "enabled": false
+        }
+      ],
+      "color": [
+        {
+          "label": "Desert Titanium",
+          "adjustment": 0,
+          "enabled": true
+        },
+        {
+          "label": "Pomarańczowy",
+          "adjustment": 0,
+          "enabled": false
+        },
+        {
+          "label": "Kolor 3 (WhiteTitanium.webp)",
+          "adjustment": 0,
+          "enabled": false
+        }
+      ]
+    }
+  }
+}

@@ -30,12 +30,19 @@ function priceCart(input, catalog = defaultCatalog) {
         const memory = safeString(item.memory, 30);
         const battery = safeString(item.battery, 30);
         const condition = safeString(item.condition, 40);
+        let color = safeString(item.color, 50);
         const variants = [
             ['memory', memory, 'pamięć'],
             ['battery', battery, 'kondycja baterii'],
             ['condition', condition, 'stan']
         ];
 
+        if (product.options.color) {
+            // Old carts did not store color. Only infer it when exactly one option exists.
+            const available = Object.keys(product.options.color);
+            if (!color && available.length === 1) color = available[0];
+            variants.push(['color', color, 'kolor']);
+        }
         let price = product.basePrice;
         for (const [key, selected, label] of variants) {
             const options = product.options && product.options[key];
@@ -54,7 +61,7 @@ function priceCart(input, catalog = defaultCatalog) {
             memory,
             battery,
             condition,
-            color: safeString(item.color, 50),
+            color,
             image: product.image,
             unitPrice: price,
             price: `${price} zł`

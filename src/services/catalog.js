@@ -1,48 +1,55 @@
 'use strict';
-const defaults = require('../../catalog.json');
+const defaults = require('../../catalog-variants.json');
+const GROUPS = ['color', 'memory', 'battery', 'condition'];
+const invalid = () => Object.assign(new Error('Nieprawidłowy model, cena lub wariant.'), { status: 400 });
 
-function minimumPrice(product, basePrice = product.basePrice) {
-    return basePrice + ['memory', 'battery', 'condition'].reduce((sum, group) =>
-        sum + Math.min(...Object.values(product.options[group])), 0);
+function validateVariants(original, input) {
+    if (!input || typeof input !== 'object' || Object.keys(input).length !== GROUPS.length) throw invalid();
+    return Object.fromEntries(GROUPS.map(group => {
+        const supplied = input[group], known = original[group];
+        if (!Array.isArray(supplied) || supplied.length !== known.length) throw invalid();
+        return [group, known.map((v, i) => {
+            const row = supplied[i];
+            if (!row || row.label !== v.label || typeof row.enabled !== 'boolean' ||
+                !Number.isSafeInteger(row.adjustment) || Math.abs(row.adjustment) > 100000) throw invalid();
+            return { label: v.label, adjustment: row.adjustment, enabled: row.enabled };
+        })];
+    }));
 }
-
+function effectiveProduct(original, basePrice, enabled, variants) {
+    if (!Number.isSafeInteger(basePrice) || basePrice < 1 || basePrice > 100000 || typeof enabled !== 'boolean') throw invalid();
+    variants = validateVariants(original.variants, variants);
+    const options = Object.fromEntries(GROUPS.map(group => [group, Object.fromEntries(variants[group].filter(v => v.enabled).map(v => [v.label, v.adjustment]))]));
+    const complete = GROUPS.every(group => Object.keys(options[group]).length > 0);
+    const minimumPrice = complete ? basePrice + GROUPS.reduce((sum, group) => sum + Math.min(...Object.values(options[group])), 0) : null;
+    const maximumPrice = complete ? basePrice + GROUPS.reduce((sum, group) => sum + Math.max(...Object.values(options[group])), 0) : null;
+    if (complete && (minimumPrice < 1 || maximumPrice > 100000)) throw invalid();
+    return { name: original.name, image: original.image, basePrice, enabled, active: enabled && complete, variants, options, minimumPrice };
+}
 function createCatalogService(Override) {
     async function getCatalog() {
         const overrides = Override ? await Override.find().lean() : [];
-        const catalog = Object.fromEntries(Object.entries(defaults).map(([key, p]) =>
-            [key, { ...p, active: true }]));
-        for (const row of overrides) {
-            if (!Object.hasOwn(catalog, row._id)) continue;
-            const p = catalog[row._id];
-            if (!Number.isSafeInteger(row.basePrice) || minimumPrice(p, row.basePrice) < 1 ||
-                row.basePrice > 100000 || typeof row.active !== 'boolean') {
-                throw new Error('Invalid stored catalog override');
-            }
-            catalog[row._id] = { ...p, basePrice: row.basePrice, active: row.active };
-        }
-        return catalog;
+        const byId = new Map(overrides.map(row => [row._id, row]));
+        return Object.fromEntries(Object.entries(defaults).map(([id, original]) => {
+            const row = byId.get(id);
+            const variants = row?.variants && GROUPS.every(g => Array.isArray(row.variants[g])) ? row.variants : original.variants;
+            return [id, effectiveProduct(original, row?.basePrice ?? original.basePrice, row?.active ?? original.enabled, variants)];
+        }));
     }
-
     async function list() {
-        const catalog = await getCatalog();
-        return Object.entries(catalog).map(([id, p]) =>
-            ({ id, ...p, minimumPrice: minimumPrice(p) }));
+        return Object.entries(await getCatalog()).map(([id,p]) => ({ id, ...p }));
     }
-
     async function update(input) {
-        const { id, basePrice, active } = input || {};
-        if (typeof id !== 'string' || !Object.hasOwn(defaults, id) ||
-            !Number.isSafeInteger(basePrice) || basePrice < 1 || basePrice > 100000 ||
-            minimumPrice(defaults[id], basePrice) < 1 || typeof active !== 'boolean') {
-            const error = new Error('Nieprawidłowy model, cena lub dostępność.');
-            error.status = 400;
-            throw error;
-        }
+        const { id, basePrice, active, variants } = input || {};
+        if (typeof id !== 'string' || !Object.hasOwn(defaults,id)) throw invalid();
         if (!Override) throw new Error('Catalog persistence not configured');
-        await Override.findOneAndUpdate({ _id: id }, { $set: { basePrice, active } },
+        const original = defaults[id];
+        const current = (await getCatalog())[id];
+        const product = effectiveProduct(original, basePrice, active, variants ?? current.variants);
+        await Override.findOneAndUpdate({ _id: id }, { $set: { basePrice, active, variants: product.variants } },
             { upsert: true, new: true, runValidators: true });
-        return { id, ...defaults[id], basePrice, active, minimumPrice: minimumPrice(defaults[id], basePrice) };
+        return { id, ...product };
     }
     return { getCatalog, list, update };
 }
-module.exports = { createCatalogService, minimumPrice };
+module.exports = { createCatalogService, effectiveProduct };
