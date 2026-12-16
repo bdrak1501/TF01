@@ -20,3 +20,12 @@ test('missing order and concurrent change are differentiated',async()=>{
     assert.equal((await updateManualStatus({findById:async()=>null},'id','Wysłane')).kind,'missing');
     assert.equal((await updateManualStatus({findById:async()=>({status:'Opłacone'}),findOneAndUpdate:async()=>null},'id','Wysłane')).kind,'conflict');
 });
+test('unfinished online order cannot be manually marked as paid', async()=>{
+    const Order={findById:async()=>({method:'inpost',status:'Oczekuje na płatność'}),findOneAndUpdate:async()=>{throw Error('must not write');}};
+    assert.equal((await updateManualStatus(Order,'id','Opłacone')).kind,'unpaid');
+});
+test('manual payment confirmation is persisted separately from fulfillment status',async()=>{
+    const now=new Date('2026-01-01T00:00:00Z');
+    const Order={findById:async()=>({method:'pobranie',status:'Nowe zgłoszenie'}),findOneAndUpdate:async(f,u)=>{assert.deepEqual(u.$set,{status:'Opłacone',manualPaidAt:now});return u.$set;}};
+    assert.equal((await updateManualStatus(Order,'id','Opłacone',now)).kind,'updated');
+});

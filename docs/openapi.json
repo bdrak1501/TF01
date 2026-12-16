@@ -200,6 +200,9 @@
                     "url": {
                       "type": "string",
                       "format": "uri"
+                    },
+                    "sessionId": {
+                      "type": "string"
                     }
                   }
                 }
@@ -218,7 +221,8 @@
           "503": {
             "description": "Catalog unavailable"
           }
-        }
+        },
+        "description": "Creates an encrypted pending checkout, not an order. Orders are inserted only after server-verified payment."
       }
     },
     "/create-manual-order": {
@@ -763,7 +767,7 @@
     "/admin/analytics": {
       "get": {
         "summary": "Aggregate order and trade-in statistics",
-        "description": "Calendar days in Europe/Warsaw, based on creation date (ObjectId timestamp fallback). Stripe-confirmed order value is based on stored checkout IDs, not refund-adjusted revenue. No customer fields returned.",
+        "description": "Confirmed order value only: paid Stripe orders or manually marked paid pickup/COD orders. Unfinished online orders excluded. Counts by creation date in Europe/Warsaw; not refund-adjusted revenue.",
         "security": [
           {
             "bearerAuth": []
@@ -819,20 +823,16 @@
                           "type": "integer",
                           "minimum": 0
                         },
-                        "stripeOrders": {
-                          "type": "integer",
-                          "minimum": 0
-                        },
                         "orderValue": {
-                          "type": "number",
-                          "minimum": 0
-                        },
-                        "stripeValue": {
                           "type": "number",
                           "minimum": 0
                         },
                         "tradeInEstimate": {
                           "type": "number",
+                          "minimum": 0
+                        },
+                        "newRequests": {
+                          "type": "integer",
                           "minimum": 0
                         }
                       }
@@ -855,10 +855,6 @@
                             "minimum": 0
                           },
                           "orderValue": {
-                            "type": "number",
-                            "minimum": 0
-                          },
-                          "stripeValue": {
                             "type": "number",
                             "minimum": 0
                           }
@@ -896,6 +892,53 @@
           },
           "500": {
             "description": "Internal error"
+          }
+        }
+      }
+    },
+    "/confirm-checkout-session": {
+      "post": {
+        "summary": "Verify Stripe payment and finalize order",
+        "description": "Retrieves the Checkout session from Stripe. Never trusts a success URL or a client-supplied amount. Returns no personal data. Idempotent with webhook.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "sessionId"
+                ],
+                "properties": {
+                  "sessionId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirmed"
+          },
+          "202": {
+            "description": "Pending"
+          },
+          "400": {
+            "description": "Invalid session ID"
+          },
+          "404": {
+            "description": "Unknown session"
+          },
+          "409": {
+            "description": "Payment mismatch"
+          },
+          "429": {
+            "description": "Too many requests"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
           }
         }
       }

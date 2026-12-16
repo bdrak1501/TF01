@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const { safeString } = require('../validators/customer');
 const { getAnalytics } = require('../services/analytics');
 const { updateManualStatus } = require('../services/order-status');
+const { visibleOrders } = require('../services/order-visibility');
 function createAdminController({ Order, config, authService, decrypt, sendEmail }) {
     const { ADMIN_LOGIN, ADMIN_PASSWORD } = config;
     const { constantTimeEqual, createAdminToken } = authService;
@@ -19,7 +20,7 @@ function createAdminController({ Order, config, authService, decrypt, sendEmail 
     async function listOrders(req, res) {
         try {
             res.setHeader('Cache-Control', 'no-store');
-            const orders = await Order.find().sort({ _id: -1 }).limit(500).lean();
+            const orders = await Order.find(visibleOrders).sort({ createdAt: -1, _id: -1 }).limit(500).lean();
             return res.json(orders.map(order => ({
                 ...order,
                 id: order._id,
@@ -49,6 +50,7 @@ function createAdminController({ Order, config, authService, decrypt, sendEmail 
             const status = safeString(req.body?.status, 40);
             if (!mongoose.isValidObjectId(id) || !allowedStatuses.has(status)) return res.status(400).json({ error: 'Nieprawidłowe ID lub status zamówienia.' });
             const result = await updateManualStatus(Order, id, status);
+            if (result.kind === 'unpaid') return res.status(409).json({ error: 'Płatność online nie została potwierdzona.' });
             if (result.kind === 'missing') return res.status(404).json({ error: 'Nie znaleziono zamówienia.' });
             if (result.kind === 'conflict') return res.status(409).json({ error: 'Status został zmieniony. Odśwież dane i spróbuj ponownie.' });
             if (result.kind === 'unchanged') return res.json({ success: true });
