@@ -27,7 +27,7 @@ The frontend is written in HTML, CSS and vanilla JavaScript; the backend runs in
 - Authenticated encryption (AES-256-GCM) of selected customer fields, with legacy CTR compatibility.
 - Stripe Checkout and signed payment events; atomic order update with duplicate-event protection in `payment.js`.
 - MongoDB order persistence and email notifications.
-- Unit tests for pricing and payment-event handling. CI runs syntax checks and the test suite.
+- Unit tests for pricing and payment-event handling, plus HTTP integration tests with isolated fake dependencies. CI runs syntax checks and the test suite.
 
 Trade-in estimates are **indicative** and require manual review; the current frontend calculates them. Shipping labels are not issued by a carrier API. No real customer records belong in this repository.
 
@@ -42,6 +42,25 @@ npm test
 ```
 
 To run the API, copy `.env.example` to `.env`, configure only test credentials and use `node --env-file=.env server.js`. Never commit `.env` or use production customer data for a demo. See [security and deployment notes](README_SECURITY.md) for variable details.
+
+## Backend structure
+
+```text
+server.js              # bootstrap, database connection and listener
+src/app.js             # Express application factory
+src/config/            # validated environment configuration
+src/controllers/       # HTTP request handlers
+src/routes/            # endpoint registration
+src/models/            # unchanged Mongoose schema
+src/middleware/        # authentication, rate limiting, errors and CORS
+src/services/          # encryption and email adapters
+src/validators/        # input validation
+pricing.js / payment.js # domain logic
+docs/                  # OpenAPI specification and Swagger UI
+tests/                 # unit and HTTP integration tests
+```
+
+[OpenAPI specification](docs/openapi.json) · [Swagger UI (after deployment)](https://telefix.onrender.com/docs). The UI loads a pinned Swagger bundle from jsDelivr and disables Try it out by default. Integration tests run against local HTTP with fake database, payment and mail adapters, not live services.
 
 ## API overview
 
@@ -61,4 +80,4 @@ To run the API, copy `.env.example` to `.env`, configure only test credentials a
 
 Render deploys the Node.js API from GitHub; the static storefront is hosted on OVH. The API contract is preserved for existing clients. Test new checkout code against a staging API before uploading it to OVH.
 
-Planned: authoritative trade-in pricing, inventory and reusable product templates, separate order/payment states, durable email retries, API integration tests and an isolated recruiter demo. The current test suite does not replace live MongoDB/Stripe/SMTP integration tests.
+Planned: authoritative trade-in pricing, inventory and reusable product templates, separate order/payment states, durable email retries, real MongoDB/Stripe integration tests and an isolated recruiter demo. The current test suite does not replace live MongoDB/Stripe/SMTP integration tests.
