@@ -21,7 +21,8 @@ function priceCart(input) {
         }
 
         const name = safeString(item.name, 80);
-        const product = catalog[name.toLowerCase()];
+        const key = name.toLowerCase();
+        const product = Object.hasOwn(catalog, key) ? catalog[key] : undefined;
         if (!product) {
             throw new Error(`Produkt „${name || 'nieznany'}” nie jest dostępny w katalogu.`);
         }
