@@ -7,6 +7,7 @@ const mongoose = require('mongoose');
 const Stripe = require('stripe');
 const nodemailer = require('nodemailer');
 const { priceCart } = require('./pricing');
+const { confirmCheckoutPayment } = require('./payment');
 
 const app = express();
 app.disable('x-powered-by');
@@ -85,8 +86,6 @@ function createRateLimiter({ windowMs, max, message }) {
 const apiLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 180, message: 'Zbyt wiele żądań. Spróbuj ponownie później.' });
 const loginLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 5, message: 'Zbyt wiele prób logowania. Spróbuj ponownie za 15 minut.' });
 const orderLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 20, message: 'Zbyt wiele prób złożenia zamówienia. Spróbuj ponownie później.' });
-app.use(apiLimiter);
-
 // Stripe wymaga surowego body do weryfikacji podpisu. Ta trasa musi być przed express.json().
 app.post('/webhook', express.raw({ type: 'application/json', limit: '1mb' }), async (req, res) => {
     let event;
@@ -103,17 +102,14 @@ app.post('/webhook', express.raw({ type: 'application/json', limit: '1mb' }), as
             const orderId = session.metadata && session.metadata.order_id;
             if (!orderId || !mongoose.isValidObjectId(orderId)) return res.status(400).json({ error: 'Brak prawidłowego identyfikatora zamówienia.' });
 
-            const order = await Order.findById(orderId);
-            if (!order) return res.status(404).json({ error: 'Nie znaleziono zamówienia powiązanego z płatnością.' });
-            if (order.stripe_id && order.stripe_id !== session.id) return res.status(409).json({ error: 'Zamówienie jest już powiązane z inną płatnością.' });
+            const result = await confirmCheckoutPayment(Order, orderId, session);
+            if (result.kind === 'missing') return res.status(404).json({ error: 'Nie znaleziono zamówienia.' });
+            if (result.kind === 'mismatch') return res.status(409).json({ error: 'Dane płatności nie odpowiadają zamówieniu.' });
+            if (result.kind === 'retry') return res.status(503).json({ error: 'Zamówienie zostało zmienione. Ponów zdarzenie.' });
+            if (result.kind === 'duplicate') return res.json({ received: true });
+            const order = result.order;
 
-            const alreadyProcessed = order.status === 'Opłacone' && order.stripe_id === session.id;
-            order.stripe_id = session.id;
-            order.total = (session.amount_total || 0) / 100;
-            order.status = 'Opłacone';
-            await order.save();
-
-            if (!alreadyProcessed) {
+            {
                 const clientEmail = session.customer_details?.email || decrypt(order.email);
                 const clientName = decrypt(order.name) || 'Kliencie';
                 if (clientEmail) {
@@ -129,6 +125,7 @@ app.post('/webhook', express.raw({ type: 'application/json', limit: '1mb' }), as
     }
 });
 
+app.use(apiLimiter);
 app.use(express.json({ limit: '100kb', strict: true }));
 
 app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
@@ -284,11 +281,23 @@ app.post('/status', auth, async (req, res) => {
     }
 });
 
+// Browser may request an authoritative price before the customer approves payment.
+app.post('/quote-cart', (req, res) => {
+    try {
+        return res.json(priceCart(req.body?.products));
+    } catch (error) {
+        return res.status(400).json({ error: error.message });
+    }
+});
+
 app.post('/create-checkout-session', orderLimiter, async (req, res) => {
     try {
         const body = req.body || {};
         if (!validCustomer(body)) return res.status(400).json({ error: 'Uzupełnij poprawnie dane kontaktowe.' });
         const { products, total } = priceCart(body.products);
+        if (body.expectedTotal !== undefined && body.expectedTotal !== total) {
+            return res.status(409).json({ error: 'Cena uległa zmianie. Odśwież koszyk i potwierdź aktualną kwotę.' });
+        }
         const order = await Order.create({
             name: encrypt(safeString(body.name, 120)), email: encrypt(body.email.trim()),
             phone: encrypt(safeString(body.phone, 30)), address: encrypt(safeString(body.address, 300)),
@@ -325,6 +334,9 @@ app.post('/create-manual-order', orderLimiter, async (req, res) => {
         if (!validCustomer(body)) return res.status(400).json({ error: 'Uzupełnij poprawnie dane kontaktowe.' });
         if (!['odbior', 'pobranie'].includes(body.method)) return res.status(400).json({ error: 'Nieprawidłowa metoda realizacji zamówienia.' });
         const { products, total } = priceCart(body.products);
+        if (body.expectedTotal !== undefined && body.expectedTotal !== total) {
+            return res.status(409).json({ error: 'Cena uległa zmianie. Odśwież koszyk i potwierdź aktualną kwotę.' });
+        }
         const order = await Order.create({
             name: encrypt(safeString(body.name, 120)), email: encrypt(body.email.trim()),
             phone: encrypt(safeString(body.phone, 30)), address: encrypt(safeString(body.address, 300)),

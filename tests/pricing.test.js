@@ -62,3 +62,9 @@ test('rejects malformed, empty and oversized carts', () => {
         condition: 'Dobry'
     })), /Koszyk musi zawierać/);
 });
+
+ test('rejects inherited properties as product names', () => {
+    for (const name of ['constructor', '__proto__']) {
+        assert.throws(() => priceCart([{ name }]), /nie jest dostępny/);
+    }
+});
