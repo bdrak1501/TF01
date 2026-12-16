@@ -8,6 +8,8 @@ const catalog = require('../catalog.json');
 const { priceCart } = require('../pricing');
 const { createCatalogService } = require('../src/services/catalog');
 const { createEncryption } = require('../src/services/encryption');
+const { createAuth } = require('../src/middleware/auth');
+const { calendarDays } = require('../src/services/analytics');
 
 const config = {
     ADMIN_LOGIN: 'test-admin', ADMIN_PASSWORD: 'test-password-only',
@@ -19,7 +21,15 @@ const { encrypt } = createEncryption(config);
 const fakeOrder = { _id: '507f1f77bcf86cd799439011', name: encrypt('Example'), email: encrypt('test@example.test'), phone: encrypt('123456789'), address: encrypt('Test street'), total: 100, status: 'Nowe zgłoszenie' };
 const Order = {
     find() { return { sort() { return this; }, limit() { return this; }, async lean() { return [fakeOrder]; } }; },
-    async create(data) { return { ...data, _id: fakeOrder._id }; }
+    async create(data) { return { ...data, _id: fakeOrder._id }; },
+    async aggregate() { return [{ _id: { day: calendarDays(7).at(-1), kind: 'sale', status: 'Opłacone', stripeConfirmed: true }, count: 2, amount: 200 }]; },
+    async findById(id) { return id === fakeOrder._id ? { ...fakeOrder } : null; },
+    async findOneAndUpdate(filter, update) {
+        if (filter._id !== fakeOrder._id || filter.status !== fakeOrder.status) return null;
+        Object.assign(fakeOrder, update.$set);
+        fakeOrder.statusHistory = [...(fakeOrder.statusHistory || []), ...update.$push.statusHistory.$each];
+        return fakeOrder;
+    }
 };
 const stripe = { webhooks: { constructEvent(raw, signature, secret) {
     assert.ok(Buffer.isBuffer(raw)); assert.equal(secret, config.STRIPE_WEBHOOK_SECRET);
@@ -77,7 +87,7 @@ test('malformed JSON returns 400', async () => {
 });
 test('OpenAPI lists existing endpoints and docs page is served', async () => {
     const r = await fetch(origin + '/openapi.json'); assert.equal(r.status, 200);
-    const spec = await r.json(); assert.equal(Object.keys(spec.paths).length, 11); assert.ok(spec.paths['/orders'].get.security);
+    const spec = await r.json(); assert.equal(Object.keys(spec.paths).length, 12); assert.ok(spec.paths['/orders'].get.security); assert.ok(spec.paths['/admin/analytics'].get.security);
     assert.equal((await fetch(origin + '/docs')).status, 200);
 });
 
@@ -117,4 +127,22 @@ test('administrator can enable a blocked variant and set its price', async () =>
         assert.equal(saved.status,200); assert.equal((await saved.json()).product.active,false);
         assert.equal((await post('/quote-cart',{products:[item]})).status,400);
     } finally { overrides.clear(); }
+});
+
+test('analytics requires auth, validates period and returns only aggregate data', async()=>{
+    const headers={Authorization:'Bearer '+createAuth(config).createAdminToken()};
+    assert.equal((await fetch(origin+'/admin/analytics')).status,401);
+    assert.equal((await fetch(origin+'/admin/analytics?days=365',{headers})).status,400);
+    const r=await fetch(origin+'/admin/analytics?days=7',{headers});assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'no-store');
+    const data=await r.json();assert.equal(data.daily.length,7);assert.equal(data.totals.orders,2);assert.equal(data.totals.stripeValue,200);assert.ok(!JSON.stringify(data).includes('test@example.test'));
+});
+test('status endpoint records a manual change exactly once', async()=>{
+    const headers={Authorization:'Bearer '+createAuth(config).createAdminToken()};
+    assert.equal((await post('/status',{id:fakeOrder._id,status:'W realizacji'})).status,401);
+    assert.equal((await post('/status',{id:fakeOrder._id,status:'invalid'},headers)).status,400);
+    try{
+        assert.equal((await post('/status',{id:fakeOrder._id,status:'W realizacji'},headers)).status,200);
+        assert.equal((await post('/status',{id:fakeOrder._id,status:'W realizacji'},headers)).status,200);
+        const data=await (await fetch(origin+'/orders',{headers})).json();assert.equal(data[0].statusHistory.length,1);assert.equal(data[0].statusHistory[0].from,'Nowe zgłoszenie');assert.equal(data[0].statusHistory[0].to,'W realizacji');
+    }finally{fakeOrder.status='Nowe zgłoszenie';delete fakeOrder.statusHistory;}
 });
