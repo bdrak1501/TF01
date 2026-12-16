@@ -11,10 +11,12 @@ const { createOrderController } = require('./controllers/orders');
 const { createWebhookController } = require('./controllers/webhook');
 const { registerAdminRoutes } = require('./routes/admin');
 const { registerOrderRoutes } = require('./routes/orders');
+const { createCatalogService } = require('./services/catalog');
+const { registerCatalogRoutes } = require('./routes/catalog');
 const { registerDocsRoutes } = require('./routes/docs');
 
 // The app factory does not connect to MongoDB or start a listener.
-function createApp({ config, Order, stripe, sendEmail }) {
+function createApp({ config, Order, stripe, sendEmail, catalogService = createCatalogService() }) {
     const app = express();
     app.disable('x-powered-by');
     app.set('trust proxy', 1);
@@ -24,7 +26,7 @@ function createApp({ config, Order, stripe, sendEmail }) {
     const orderLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 20, message: 'Zbyt wiele prób złożenia zamówienia. Spróbuj ponownie później.' });
     const authService = createAuth(config);
     const { encrypt, decrypt } = createEncryption(config);
-    const dependencies = { config, Order, stripe, sendEmail, encrypt, decrypt, authService };
+    const dependencies = { config, Order, stripe, sendEmail, encrypt, decrypt, authService, catalogService };
 
     // The signed Stripe payload must remain raw, before the JSON parser and API limiter.
     app.post('/webhook', express.raw({ type: 'application/json', limit: '1mb' }), createWebhookController(dependencies));
@@ -32,6 +34,7 @@ function createApp({ config, Order, stripe, sendEmail }) {
     app.use(express.json({ limit: '100kb', strict: true }));
     app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
     registerDocsRoutes(app);
+    registerCatalogRoutes(app, catalogService, authService.auth);
     registerAdminRoutes(app, createAdminController(dependencies), authService.auth, loginLimiter);
     registerOrderRoutes(app, createOrderController(dependencies), orderLimiter);
     app.use(errorHandler);

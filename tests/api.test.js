@@ -6,6 +6,7 @@ const { once } = require('node:events');
 const { createApp } = require('../src/app');
 const catalog = require('../catalog.json');
 const { priceCart } = require('../pricing');
+const { createCatalogService } = require('../src/services/catalog');
 const { createEncryption } = require('../src/services/encryption');
 
 const config = {
@@ -26,9 +27,11 @@ const stripe = { webhooks: { constructEvent(raw, signature, secret) {
     return JSON.parse(raw.toString());
 } } };
 const sendEmail = async () => true;
+const overrides = new Map();
+const catalogService = createCatalogService({ find() { return { lean: async () => [...overrides.values()] }; }, async findOneAndUpdate(query, update) { const row = { _id: query._id, ...update.$set }; overrides.set(row._id, row); return row; } });
 let server, origin;
 before(async () => {
-    server = createApp({ config, Order, stripe, sendEmail }).listen(0, '127.0.0.1');
+    server = createApp({ config, Order, stripe, sendEmail, catalogService }).listen(0, '127.0.0.1');
     await once(server, 'listening');
     origin = 'http://127.0.0.1:' + server.address().port;
 });
@@ -74,6 +77,25 @@ test('malformed JSON returns 400', async () => {
 });
 test('OpenAPI lists existing endpoints and docs page is served', async () => {
     const r = await fetch(origin + '/openapi.json'); assert.equal(r.status, 200);
-    const spec = await r.json(); assert.equal(Object.keys(spec.paths).length, 9); assert.ok(spec.paths['/orders'].get.security);
+    const spec = await r.json(); assert.equal(Object.keys(spec.paths).length, 11); assert.ok(spec.paths['/orders'].get.security);
     assert.equal((await fetch(origin + '/docs')).status, 200);
+});
+
+test('catalog lists all original models and rejects anonymous edits', async () => {
+    const r = await fetch(origin + '/catalog'); assert.equal(r.status, 200);
+    assert.equal((await r.json()).products.length, Object.keys(catalog).length);
+    assert.equal((await post('/admin/catalog', { id: 'iphone 11', basePrice: 999, active: true })).status, 401);
+});
+test('admin price and availability changes affect authoritative quotes', async () => {
+    const login = await post('/login', { login: config.ADMIN_LOGIN, password: config.ADMIN_PASSWORD });
+    const { token } = await login.json(); const headers = { Authorization: 'Bearer ' + token };
+    const id = item.name.toLowerCase(); const original = priceCart([item]).total;
+    try {
+        assert.equal((await post('/admin/catalog', { id, basePrice: product.basePrice + 100, active: true }, headers)).status, 200);
+        const r = await post('/quote-cart', { products: [item] }); assert.equal((await r.json()).total, original + 100);
+        assert.equal((await post('/admin/catalog', { id, basePrice: product.basePrice, active: false }, headers)).status, 200);
+        assert.equal((await post('/quote-cart', { products: [item] })).status, 400);
+        assert.equal((await post('/admin/catalog', { id, basePrice: 0, active: true }, headers)).status, 400);
+        assert.equal((await post('/admin/catalog', { id: '__proto__', basePrice: 500, active: true }, headers)).status, 400);
+    } finally { overrides.clear(); }
 });

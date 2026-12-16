@@ -1,16 +1,16 @@
 'use strict';
 
-const catalog = require('./catalog.json');
+const defaultCatalog = require('./catalog.json');
 
 function safeString(value, maxLength = 200) {
     return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
 }
 
 /**
- * Prices are calculated only from catalog.json.
+ * Prices are calculated from the authoritative server catalog.
  * Client-provided price, total and image values are never trusted.
  */
-function priceCart(input) {
+function priceCart(input, catalog = defaultCatalog) {
     if (!Array.isArray(input) || input.length < 1 || input.length > 20) {
         throw new Error('Koszyk musi zawierać od 1 do 20 produktów.');
     }
@@ -23,7 +23,7 @@ function priceCart(input) {
         const name = safeString(item.name, 80);
         const key = name.toLowerCase();
         const product = Object.hasOwn(catalog, key) ? catalog[key] : undefined;
-        if (!product) {
+        if (!product || product.active === false) {
             throw new Error(`Produkt „${name || 'nieznany'}” nie jest dostępny w katalogu.`);
         }
 

@@ -67,6 +67,8 @@ tests/                 # unit and HTTP integration tests
 | Method | Path | Purpose | Authentication |
 | --- | --- | --- | --- |
 | GET | `/health` | Process health | Public |
+| GET | `/catalog` | Current product pricing and availability | Public |
+| POST | `/admin/catalog` | Update model price and availability | Bearer token |
 | POST | `/quote-cart` | Calculate authoritative cart total | Public |
 | POST | `/create-checkout-session` | Start Stripe Checkout | Public |
 | POST | `/create-manual-order` | Cash on delivery / pickup order | Public |
@@ -76,8 +78,12 @@ tests/                 # unit and HTTP integration tests
 | POST | `/status` | Change order status | Bearer token |
 | POST | `/webhook` | Process Stripe events | Stripe signature |
 
+## Managed product catalog
+
+The existing 15 product definitions remain in `catalog.json`. MongoDB `CatalogOverride` records persist model-level base price and availability changes. An empty override collection preserves every existing price; checkout and quotes read current overrides on every request. Existing orders retain their recorded amounts. No order migration is needed. `GET /catalog` exposes public pricing; `POST /admin/catalog` requires the existing administrator bearer token. Availability is a model-level switch, not stock quantity or a payment reservation. Variant adjustments remain in the baseline catalog.
+
 ## Deployment and next steps
 
 Render deploys the Node.js API from GitHub; the static storefront is hosted on OVH. The API contract is preserved for existing clients. Test new checkout code against a staging API before uploading it to OVH.
 
-Planned: authoritative trade-in pricing, inventory and reusable product templates, separate order/payment states, durable email retries, real MongoDB/Stripe integration tests and an isolated recruiter demo. The current test suite does not replace live MongoDB/Stripe/SMTP integration tests.
+Planned: authoritative trade-in pricing, quantity-based inventory with reservations and reusable product templates, separate order/payment states, durable email retries, real MongoDB/Stripe integration tests and an isolated recruiter demo. The current test suite does not replace live MongoDB/Stripe/SMTP integration tests.
