@@ -2,10 +2,13 @@
 
 const mongoose = require('mongoose');
 const { safeString } = require('../validators/customer');
+const { getAnalytics } = require('../services/analytics');
+const { updateManualStatus } = require('../services/order-status');
 function createAdminController({ Order, config, authService, decrypt, sendEmail }) {
     const { ADMIN_LOGIN, ADMIN_PASSWORD } = config;
     const { constantTimeEqual, createAdminToken } = authService;
     function login(req, res) {
+        res.setHeader('Cache-Control', 'no-store');
         const login = safeString(req.body?.login, 120);
         const password = typeof req.body?.password === 'string' ? req.body.password : '';
         if (!constantTimeEqual(login, ADMIN_LOGIN) || !constantTimeEqual(password, ADMIN_PASSWORD)) {
@@ -15,6 +18,7 @@ function createAdminController({ Order, config, authService, decrypt, sendEmail 
     }
     async function listOrders(req, res) {
         try {
+            res.setHeader('Cache-Control', 'no-store');
             const orders = await Order.find().sort({ _id: -1 }).limit(500).lean();
             return res.json(orders.map(order => ({
                 ...order,
@@ -27,16 +31,28 @@ function createAdminController({ Order, config, authService, decrypt, sendEmail 
             return res.status(500).json({ error: 'Nie udało się pobrać zamówień.' });
         }
     }
+    async function analytics(req, res) {
+        try {
+            res.setHeader('Cache-Control', 'no-store');
+            const raw = req.query.days ?? '30';
+            if (typeof raw !== 'string' || !['7', '30', '90'].includes(raw)) return res.status(400).json({ error: 'Wybierz 7, 30 lub 90 dni.' });
+            return res.json(await getAnalytics(Order, Number(raw)));
+        } catch (error) {
+            console.error('Błąd statystyk:', error.message);
+            return res.status(500).json({ error: 'Nie udało się pobrać statystyk.' });
+        }
+    }
     const allowedStatuses = new Set(['Nowe zgłoszenie', 'W kontakcie', 'Urządzenie odebrane', 'Opłacone', 'W realizacji', 'Wysłane', 'Zakończone']);
     async function updateStatus(req, res) {
         try {
             const id = safeString(req.body?.id, 40);
             const status = safeString(req.body?.status, 40);
             if (!mongoose.isValidObjectId(id) || !allowedStatuses.has(status)) return res.status(400).json({ error: 'Nieprawidłowe ID lub status zamówienia.' });
-            const order = await Order.findById(id);
-            if (!order) return res.status(404).json({ error: 'Nie znaleziono zamówienia.' });
-            order.status = status;
-            await order.save();
+            const result = await updateManualStatus(Order, id, status);
+            if (result.kind === 'missing') return res.status(404).json({ error: 'Nie znaleziono zamówienia.' });
+            if (result.kind === 'conflict') return res.status(409).json({ error: 'Status został zmieniony. Odśwież dane i spróbuj ponownie.' });
+            if (result.kind === 'unchanged') return res.json({ success: true });
+            const order = result.order;
             const clientEmail = decrypt(order.email);
             if (clientEmail && ['Wysłane', 'Zakończone'].includes(status)) {
                 const subject = status === 'Wysłane' ? 'Twoja paczka z TeleFix jest już w drodze!' : 'Zamówienie zrealizowane – dziękujemy!';
@@ -51,6 +67,6 @@ function createAdminController({ Order, config, authService, decrypt, sendEmail 
             return res.status(500).json({ error: 'Nie udało się zaktualizować statusu.' });
         }
     }
-    return { login, listOrders, updateStatus };
+    return { login, listOrders, updateStatus, analytics };
 }
 module.exports = { createAdminController };

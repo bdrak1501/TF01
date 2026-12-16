@@ -1,6 +1,11 @@
 'use strict';
 
 const mongoose = require('mongoose');
+const statusHistorySchema = new mongoose.Schema({
+    from: { type: String, default: null },
+    to: { type: String, required: true },
+    at: { type: Date, required: true }
+}, { _id: false });
 const orderSchema = new mongoose.Schema({
     email: { type: String, required: true },
     name: { type: String, required: true },
@@ -11,7 +16,8 @@ const orderSchema = new mongoose.Schema({
     method: { type: String, required: true },
     status: { type: String, default: 'Nowe zgłoszenie' },
     stripe_id: { type: String },
-    date: { type: String, default: () => new Date().toLocaleString('pl-PL') }
+    date: { type: String, default: () => new Date().toLocaleString('pl-PL') },
+    statusHistory: { type: [statusHistorySchema], default: undefined }
 }, { timestamps: true });
 const Order = mongoose.model('Order', orderSchema);
 module.exports = Order;
