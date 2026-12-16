@@ -10,17 +10,17 @@ test('range uses Warsaw calendar dates across DST', () => {
 });
 test('empty range has zero totals and a complete timeline', () => {
     const r = summarize(keys, []);
-    assert.equal(r.daily.length, 7); assert.equal(r.totals.orders, 0); assert.equal(r.totals.stripeValue, 0);
+    assert.equal(r.daily.length, 7); assert.equal(r.totals.orders, 0); assert.equal(r.totals.orderValue, 0);
 });
 test('order values, Stripe confirmations and trade-ins remain separate', () => {
-    const row = (kind,status,stripeConfirmed,count,amount,day=keys[0])=>({_id:{kind,status,stripeConfirmed,day},count,amount});
+    const row = (kind,status,confirmed,count,amount,day=keys[0])=>({_id:{kind,status,confirmed,day},count,amount});
     const r = summarize(keys, [row('sale','Opłacone',true,1,999),row('sale','Oczekuje na płatność',false,2,500),row('tradeIn','Nowe',false,1,300),row('sale','Zakończone',false,1,200),row('sale','Nowe',true,1,100,'2020-01-01')]);
-    assert.deepEqual(r.totals,{orders:4,tradeIns:1,open:4,orderValue:1699,stripeValue:999,stripeOrders:1,tradeInEstimate:300});
-    assert.equal(r.daily[0].orderValue,1699); assert.equal(r.daily[1].orderValue,0);
+    assert.deepEqual(r.totals,{orders:2,tradeIns:1,open:2,newRequests:2,orderValue:999,tradeInEstimate:300});
+    assert.equal(r.daily[0].orderValue,999); assert.equal(r.daily[1].orderValue,0);
     assert.equal(r.statuses.find(x=>x.status==='Nowe zgłoszenie').count,1);
 });
 test('analytics uses aggregation rather than the capped order list', async()=>{
-    const r = await getAnalytics({aggregate: async pipeline=>{assert.deepEqual(pipeline,buildPipeline(keys));assert.equal(pipeline[0].$project.email,undefined);return [];}},7,now);
+    const r = await getAnalytics({aggregate: async pipeline=>{assert.deepEqual(pipeline,buildPipeline(keys));assert.equal(pipeline[1].$project.email,undefined);return [];}},7,now);
     assert.equal(r.from,keys[0]); assert.equal(r.to,keys.at(-1));
 });
 test('database failures propagate instead of returning misleading zeros',async()=>{

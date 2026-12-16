@@ -16,6 +16,7 @@ const orderSchema = new mongoose.Schema({
     method: { type: String, required: true },
     status: { type: String, default: 'Nowe zgłoszenie' },
     stripe_id: { type: String },
+    manualPaidAt: { type: Date },
     date: { type: String, default: () => new Date().toLocaleString('pl-PL') },
     statusHistory: { type: [statusHistorySchema], default: undefined }
 }, { timestamps: true });

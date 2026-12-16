@@ -1,20 +1,15 @@
 'use strict';
-
 const { priceCart } = require('../../pricing');
 const { safeString, validEmail, validCustomer } = require('../validators/customer');
-function createOrderController({ Order, stripe, encrypt, sendEmail, catalogService }) {
+function createOrderController({ Order, PendingCheckout, stripe, encrypt, sendEmail, catalogService }) {
     async function loadCatalog() {
         try { return await catalogService.getCatalog(); }
         catch (cause) { const error = new Error('Katalog chwilowo niedostępny.'); error.status = 503; throw error; }
     }
     async function quoteCart(req, res) {
-        try {
-            return res.json(priceCart(req.body?.products, await loadCatalog()));
-        } catch (error) {
-            return res.status(error.status === 503 ? 503 : 400).json({ error: error.message });
-        }
+        try { return res.json(priceCart(req.body?.products, await loadCatalog())); }
+        catch (error) { return res.status(error.status === 503 ? 503 : 400).json({ error: error.message }); }
     }
-
     async function createCheckout(req, res) {
         try {
             const body = req.body || {};
@@ -23,36 +18,32 @@ function createOrderController({ Order, stripe, encrypt, sendEmail, catalogServi
             if (body.expectedTotal !== undefined && body.expectedTotal !== total) {
                 return res.status(409).json({ error: 'Cena uległa zmianie. Odśwież koszyk i potwierdź aktualną kwotę.' });
             }
-            const order = await Order.create({
+            // A payment attempt is not an order. Keep an encrypted, immutable price snapshot separately.
+            const pending = await PendingCheckout.create({ order: {
                 name: encrypt(safeString(body.name, 120)), email: encrypt(body.email.trim()),
                 phone: encrypt(safeString(body.phone, 30)), address: encrypt(safeString(body.address, 300)),
-                total, products, method: 'inpost', status: 'Oczekuje na płatność'
-            });
-            try {
-                const session = await stripe.checkout.sessions.create({
-                    mode: 'payment',
-                    payment_method_types: ['card'],
-                    customer_email: body.email.trim(),
-                    client_reference_id: String(order._id),
-                    line_items: products.map(product => ({
-                        price_data: { currency: 'pln', product_data: { name: `${product.name} – ${product.memory}, ${product.condition}, bateria ${product.battery}` }, unit_amount: product.unitPrice * 100 },
-                        quantity: 1
-                    })),
-                    metadata: { order_id: String(order._id) },
-                    success_url: 'https://telefixgliwice.pl/success.html',
-                    cancel_url: 'https://telefixgliwice.pl/cancel.html'
-                }, { idempotencyKey: `telefix-checkout-${order._id}` });
-                return res.json({ url: session.url });
-            } catch (stripeError) {
-                await Order.findByIdAndDelete(order._id);
-                throw stripeError;
-            }
+                total, products, method: 'inpost'
+            } });
+            const id = String(pending._id);
+            const session = await stripe.checkout.sessions.create({
+                mode: 'payment', payment_method_types: ['card'], customer_email: body.email.trim(),
+                client_reference_id: id,
+                line_items: products.map(product => ({
+                    price_data: { currency: 'pln', product_data: { name: `${product.name} – ${product.memory}, ${product.condition}, bateria ${product.battery}` }, unit_amount: product.unitPrice * 100 }, quantity: 1
+                })),
+                metadata: { pending_checkout_id: id },
+                success_url: 'https://telefixgliwice.pl/success.html?session_id={CHECKOUT_SESSION_ID}',
+                cancel_url: 'https://telefixgliwice.pl/cancel.html'
+            }, { idempotencyKey: `telefix-checkout-${id}` });
+            if (!session.id || !session.url) throw new Error('Missing Stripe session');
+            const saved = await PendingCheckout.updateOne({ _id: pending._id }, { $set: { sessionId: session.id } });
+            if (saved.matchedCount !== 1) throw new Error('Missing pending session');
+            return res.json({ url: session.url, sessionId: session.id });
         } catch (error) {
-            console.error('Błąd tworzenia sesji płatności:', error.message);
-            return res.status(error.status === 503 ? 503 : 400).json({ error: error.message || 'Nie udało się rozpocząć płatności.' });
+            console.error('Błąd tworzenia sesji płatności.');
+            return res.status(error.status === 503 ? 503 : 400).json({ error: 'Nie udało się rozpocząć płatności. Sprawdź dane i spróbuj ponownie.' });
         }
     }
-
     async function createManualOrder(req, res) {
         try {
             const body = req.body || {};
@@ -75,7 +66,6 @@ function createOrderController({ Order, stripe, encrypt, sendEmail, catalogServi
             return res.status(error.status === 503 ? 503 : 400).json({ error: error.message || 'Nie udało się zapisać zamówienia.' });
         }
     }
-
     async function createTradeIn(req, res) {
         try {
             const body = req.body || {};
