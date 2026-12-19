@@ -49,20 +49,26 @@ test('Resend handles network failure', async (t) => {
 });
 
 test('Resend rejects invalid recipient', async () => {
+    let calls = 0;
     const send = createEmailSender(env, async () => {
-        assert.fail('API must not be called');
+        calls++;
+        return { ok: true };
     });
 
     assert.equal(await send('invalid-email', 'Test', 'Message'), false);
+    assert.equal(calls, 0);
 });
 
 test('Resend rejects missing configuration', async (t) => {
     t.mock.method(console, 'error', () => {});
+    let calls = 0;
     const send = createEmailSender({
         EMAIL_PROVIDER: 'resend'
     }, async () => {
-        assert.fail('API must not be called');
+        calls++;
+        return { ok: true };
     });
 
     assert.equal(await send('test@example.com', 'Test', 'Message'), false);
+    assert.equal(calls, 0);
 });
